@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080808" />
+    <meta name="description" content="Documentation Xiclaw : démarrage, CLI, configuration, providers, MCP et API locale." />
+    <title>Docs · Xiclaw</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 7 7" aria-hidden="true"><g fill="currentColor"><rect x="0" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="0" y="1" width="2" height="1"/><rect x="5" y="1" width="2" height="1"/><rect x="1" y="2" width="2" height="1"/><rect x="4" y="2" width="2" height="1"/><rect x="2" y="3" width="3" height="1"/><rect x="1" y="4" width="2" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="0" y="5" width="2" height="1"/><rect x="5" y="5" width="2" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/></g></svg>
+        <span>xiclaw</span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="product.html">Produit</a>
+        <a href="download.html">Télécharger</a>
+        <a href="docs.html">Docs</a>
+      </nav>
+      <span class="spacer"></span>
+      <a class="btn" href="download.html">Installer</a>
+    </header>
+
+    <div class="wrap docs-layout">
+      <nav class="docs-nav" aria-label="Documentation">
+        <div class="group">Démarrage</div>
+        <a href="#intro">Introduction</a>
+        <a href="#install">Installation</a>
+        <a href="#cli">Ligne de commande</a>
+        <div class="group">Configuration</div>
+        <a href="#config">Fichier de config</a>
+        <a href="#providers">Providers & modèles</a>
+        <a href="#permissions">Permissions</a>
+        <div class="group">Extensibilité</div>
+        <a href="#mcp">MCP</a>
+        <a href="#xibots">Xibots</a>
+        <a href="#skills">Skills</a>
+        <div class="group">Référence</div>
+        <a href="#api">API locale</a>
+        <a href="#structure">Structure du projet</a>
+      </nav>
+
+      <article class="docs-body">
+        <h1 id="intro">Documentation Xiclaw</h1>
+        <p class="subtitle">Tout ce qu'il faut pour installer, configurer et étendre ton agent.</p>
+
+        <p>
+          Xiclaw est un agent personnel local : une boucle d'agent en Python, une interface web en React,
+          des outils réels (terminal, fichiers, web, navigateur, vidéo) et une mémoire longue durée.
+        </p>
+
+        <h2 id="install">Installation</h2>
+        <p>Prérequis : Python 3.10+, et Node 20+ seulement pour reconstruire l'interface.</p>
+        <pre><code>uv venv .venv
+uv pip install -e core
+.venv\Scripts\xiclaw.exe serve</code></pre>
+        <p>L'interface web est servie sur <code>http://127.0.0.1:8090</code>. Pour le CLI :</p>
+        <pre><code>.venv\Scripts\xiclaw.exe chat</code></pre>
+
+        <h2 id="cli">Ligne de commande</h2>
+        <table>
+          <thead><tr><th>Commande</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>xiclaw</code></td><td>Chat dans le terminal.</td></tr>
+            <tr><td><code>xiclaw serve</code></td><td>Interface web + API locale.</td></tr>
+            <tr><td><code>xiclaw tasks list</code></td><td>Liste les tâches planifiées.</td></tr>
+            <tr><td><code>xiclaw tasks add "prompt" --every 60</code></td><td>Ajoute une tâche récurrente.</td></tr>
+          </tbody>
+        </table>
+        <p>Dans le chat : <code>/help</code>, <code>/new</code>, <code>/model NOM</code>, <code>/provider NOM</code>, <code>/memory</code>, <code>/exit</code>.</p>
+
+        <h2 id="config">Fichier de config</h2>
+        <p>À la racine du projet : <code>xiclaw.config.json</code>.</p>
+        <pre><code>{
+  "provider": "ollama",
+  "providers": {
+    "ollama": { "base_url": "http://localhost:11434/v1", "model": "qwen2.5:7b" },
+    "gemini": { "api_key_env": "GEMINI_API_KEY", "model": "gemini-2.5-flash" }
+  },
+  "permissions": { "shell": "ask", "web": "allow" },
+  "max_steps": 40
+}</code></pre>
+
+        <h2 id="providers">Providers & modèles</h2>
+        <p>Tout endpoint compatible OpenAI fonctionne. Providers fournis :</p>
+        <ul>
+          <li><code>ollama</code> : modèles locaux, par défaut <code>qwen2.5:7b</code></li>
+          <li><code>lmstudio</code> : serveur local sur le port 1234</li>
+          <li><code>gemini</code> : API OpenAI-compatible de Google</li>
+          <li><code>openrouter</code>, <code>groq</code> : modèles hébergés</li>
+          <li><code>opencode</code> : endpoint personnalisé</li>
+        </ul>
+        <p>La clé peut venir de <code>api_key</code> ou d'une variable d'environnement (<code>GEMINI_API_KEY</code>, <code>OPENROUTER_API_KEY</code>, <code>GROQ_API_KEY</code>…).</p>
+
+        <h2 id="permissions">Permissions</h2>
+        <p>Chaque catégorie d'outils vaut <code>allow</code>, <code>ask</code> (confirmation) ou <code>deny</code> : <code>read</code>, <code>write</code>, <code>edit</code>, <code>shell</code>, <code>web</code>, <code>browser</code>, <code>subagent</code>, <code>memory</code>, <code>schedule</code>, <code>channels</code>, <code>mcp</code>.</p>
+
+        <h2 id="mcp">MCP</h2>
+        <p>Déclare des serveurs Model Context Protocol dans <code>mcp.servers</code> : leurs outils sont chargés automatiquement à chaque tour et exécutés avec la permission <code>mcp</code>.</p>
+        <pre><code>"mcp": {
+  "servers": {
+    "mon-serveur": { "url": "https://mcp.example.com/mcp", "enabled": true }
+  }
+}</code></pre>
+
+        <h2 id="xibots">Xibots</h2>
+        <p>Un Xibot est un rôle portable : mission, visage pixel, outils autorisés et canaux (Telegram, Discord). Invoque-le avec <code>@nom</code> dans une conversation, ou ouvre sa page dédiée.</p>
+
+        <h2 id="skills">Skills</h2>
+        <p>Dépose un fichier <code>skills/&lt;nom&gt;/SKILL.md</code> : l'agent le découvre et le charge à la demande. Des exemples sont fournis (<code>video-editing</code>, <code>motion-design</code>, <code>code-review</code>).</p>
+
+        <h2 id="api">API locale</h2>
+        <table>
+          <thead><tr><th>Méthode</th><th>Route</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>GET</td><td><code>/api/config</code></td><td>Configuration (clés masquées).</td></tr>
+            <tr><td>POST</td><td><code>/api/config</code></td><td>Met à jour providers, permissions, MCP.</td></tr>
+            <tr><td>GET</td><td><code>/api/tools</code></td><td>Liste des outils.</td></tr>
+            <tr><td>GET</td><td><code>/api/sessions</code></td><td>Conversations.</td></tr>
+            <tr><td>GET</td><td><code>/api/tasks</code></td><td>Tâches planifiées.</td></tr>
+            <tr><td>GET</td><td><code>/api/integrations</code></td><td>État des connexions OAuth.</td></tr>
+            <tr><td>POST</td><td><code>/api/uploads</code></td><td>Envoi de fichiers.</td></tr>
+            <tr><td>WS</td><td><code>/ws</code></td><td>Chat en streaming, approbations.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="structure">Structure du projet</h2>
+        <pre><code>core/xiclaw/     agent Python, outils, serveur
+web/             interface React + TypeScript
+site/            ce site vitrine
+skills/          packs d'instructions
+memory/          mémoire longue durée (Markdown)
+.xiclaw/         données d'exécution (base, uploads, tâches)</code></pre>
+      </article>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <div class="footer-bottom" style="margin-top: 0; border-top: none">
+          <span>© 2026 Xiclaw · MIT</span>
+          <span>Créé par Cédric Tétévi · Togo</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
